@@ -1,49 +1,117 @@
-import math
+"""
+=========================================================
+Dynamic Drawdown SIP Strategy
+---------------------------------------------------------
+Strategy Rules
 
-from config import BASE_SIP, STEP_INCREASE, DRAWDOWN_STEP
+1. Base SIP is always mandatory.
+2. High Water Mark (HWM) tracks the highest buy price.
+3. Every completed drawdown slab increases SIP.
+4. Investment = Base SIP + (Slabs × Step Increase)
+
+Author  : Amit Kumar
+Project : Professional Backtesting Framework
+=========================================================
+"""
+
+import math
+from typing import Dict, Any
+
+import pandas as pd
+
+from config import (
+    BASE_SIP,
+    STEP_INCREASE,
+    DRAWDOWN_STEP,
+    PRICE_COLUMN,
+    USE_MAX_SIP,
+    MAX_SIP
+)
+
 from strategies.base_strategy import BaseStrategy
 
 
 class DynamicDrawdownStrategy(BaseStrategy):
+    """
+    Dynamic Drawdown SIP Strategy.
+    """
 
     def __init__(self, portfolio):
+
         super().__init__(portfolio)
+
         self.hwm = None
 
-    def execute(self, row):
+    def reset(self):
 
-        price = float(row["Adj Close"])
+        self.hwm = None
+
+    def calculate_drawdown(self, price: float) -> float:
+
+        if self.hwm is None:
+            return 0.0
+
+        return (self.hwm - price) / self.hwm
+
+    def calculate_investment(self, drawdown: float) -> tuple[int, int]:
+
+        slabs = math.floor(drawdown / (DRAWDOWN_STEP / 100))
+
+        investment = BASE_SIP + (slabs * STEP_INCREASE)
+
+        if USE_MAX_SIP:
+
+            investment = min(investment, MAX_SIP)
+
+        return investment, slabs
+
+    def execute(self, row: pd.Series) -> Dict[str, Any]:
+
+        price = float(row[PRICE_COLUMN])
+
         date = row["Date"]
 
         # First Buy
         if self.hwm is None:
+
             self.hwm = price
 
-        # Update High Water Mark
+        # Update HWM
         if price > self.hwm:
+
             self.hwm = price
 
-        drawdown = (self.hwm - price) / self.hwm
+        # Drawdown
+        drawdown = self.calculate_drawdown(price)
 
-        slabs = math.floor(drawdown / (DRAWDOWN_STEP / 100))
+        # Investment
+        investment, slabs = self.calculate_investment(drawdown)
 
-        investment = BASE_SIP
-
-        if price < self.hwm:
-            investment += slabs * STEP_INCREASE
-
+        # Buy
         units = self.portfolio.buy(
+
             date=date,
+
             price=price,
+
             amount=investment
+
         )
 
         return {
+
             "Date": date,
+
             "Price": round(price, 2),
-            "HWM": round(self.hwm, 2),
-            "Drawdown": round(drawdown * 100, 2),
+
+            "High Water Mark": round(self.hwm, 2),
+
+            "Drawdown %": round(drawdown * 100, 2),
+
             "Slabs": slabs,
+
             "Investment": investment,
-            "Units": units
+
+            "Units Bought": round(units, 6)
+
         }
