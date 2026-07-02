@@ -19,7 +19,17 @@ REPORT_FOLDER = "Reports"
 LOG_FOLDER = "Logs"
 
 # =========================================================
-# STOCKS
+# DOWNLOAD SETTINGS
+# =========================================================
+
+START_DATE = "2004-01-01"
+
+END_DATE = None          # None = Today
+
+INTERVAL = "1d"
+
+# =========================================================
+# STOCK LIST
 # =========================================================
 
 STOCKS = [
@@ -36,36 +46,28 @@ STOCKS = [
 ]
 
 # =========================================================
-# DOWNLOAD SETTINGS
-# =========================================================
-
-START_DATE = "2004-01-01"
-
-END_DATE = None
-
-INTERVAL = "1d"
-
-PRICE_COLUMN = "Adj Close"
-
-# =========================================================
 # ACTIVE STRATEGY
 # =========================================================
 
 ACTIVE_STRATEGY = "adaptive_sip"
 
 # Available
-
+#
 # normal_sip
 # dynamic_drawdown
 # adaptive_sip
+
+# =========================================================
+# PRICE SETTINGS
+# =========================================================
+
+PRICE_COLUMN = "Adj Close"
 
 # =========================================================
 # BASE SIP
 # =========================================================
 
 BASE_SIP = 10000
-
-# Never invest below this amount
 
 MINIMUM_SIP = 2500
 
@@ -75,11 +77,13 @@ MINIMUM_SIP = 2500
 
 ENABLE_BULL_MODE = True
 
-# Every new higher SIP price
-
-# SIP = SIP × REDUCTION_FACTOR
-
 REDUCTION_FACTOR = 0.50
+
+# =========================================================
+# SIDEWAYS MARKET
+# =========================================================
+
+ENABLE_SIDEWAYS_MODE = True
 
 # =========================================================
 # BEAR MARKET SETTINGS
@@ -87,17 +91,21 @@ REDUCTION_FACTOR = 0.50
 
 ENABLE_BEAR_MODE = True
 
-HIGH_WATER_MARK = True
-
 DRAWDOWN_STEP = 5
 
 STEP_INCREASE = 5000
 
 # =========================================================
-# RISK CONTROL
+# HIGH WATER MARK
 # =========================================================
 
-USE_MAX_SIP = False
+USE_HIGH_WATER_MARK = True
+
+# =========================================================
+# MAX SIP
+# =========================================================
+
+USE_MAX_SIP = True
 
 MAX_SIP = 50000
 
@@ -109,12 +117,42 @@ SAVE_TRANSACTION_REPORT = True
 
 SAVE_SUMMARY_REPORT = True
 
-SHOW_CONSOLE_SUMMARY = True
+EXPORT_EXCEL = True
+
+EXPORT_CSV = True
 
 # =========================================================
-# VALIDATOR
+# VALIDATION
 # =========================================================
 
-SHOW_FIRST_TRANSACTIONS = 15
+ENABLE_VALIDATOR = True
 
-SHOW_LAST_TRANSACTIONS = 15
+# =========================================================
+# FUTURE SETTINGS (Reserved)
+# =========================================================
+
+ENABLE_BENCHMARK = False
+
+BENCHMARK = "SPY"
+
+ENABLE_TRANSACTION_COST = False
+
+BROKERAGE = 0
+
+STT = 0
+
+SLIPPAGE = 0
+
+# =========================================================
+# LOGGING
+# =========================================================
+
+ENABLE_LOGGING = True
+
+LOG_LEVEL = "INFO"
+
+# =========================================================
+# VERSION
+# =========================================================
+
+VERSION = "1.1"
