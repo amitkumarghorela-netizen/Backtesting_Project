@@ -9,16 +9,35 @@ Author  : Amit Kumar
 """
 
 import os
+import sys
 import pandas as pd
 
 from config import (
     STOCKS,
-    REPORT_FOLDER
+    REPORT_FOLDER,
+    ACTIVE_ASSET_CATEGORIES,
 )
 
-from download_data import download_all
+from assets import get_tickers
 from backtester import Backtester
 from report_generator import format_summary
+
+
+def resolve_tickers():
+    """Decide which tickers to run this session."""
+    if ACTIVE_ASSET_CATEGORIES:
+        tickers = get_tickers(ACTIVE_ASSET_CATEGORIES)
+    else:
+        tickers = list(STOCKS)
+
+    # Remove duplicates while preserving order
+    seen = set()
+    uniq = []
+    for t in tickers:
+        if t not in seen:
+            seen.add(t)
+            uniq.append(t)
+    return uniq
 
 
 def main():
@@ -28,10 +47,22 @@ def main():
     print(" PROFESSIONAL BACKTESTING FRAMEWORK ")
     print("=" * 70)
 
+    tickers = resolve_tickers()
+
+    print(f" Asset Categories : {ACTIVE_ASSET_CATEGORIES or '(legacy STOCKS list)'}")
+    print(f" Total Tickers    : {len(tickers)}")
+    print("=" * 70)
+
     # ---------------------------------
     # Step-1 Download latest data
     # ---------------------------------
 
+    # Lazy-import so we can patch config.STOCKS first and download_all()
+    # sees the new universe via its `from config import *` binding.
+    import config as _cfg
+    _cfg.STOCKS = tickers
+
+    from download_data import download_all
     download_all()
 
     # ---------------------------------
@@ -45,7 +76,7 @@ def main():
     print(" RUNNING BACKTEST ")
     print("=" * 70)
 
-    for ticker in STOCKS:
+    for ticker in tickers:
 
         try:
 

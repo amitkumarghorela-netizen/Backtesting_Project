@@ -63,6 +63,14 @@ class Backtester:
             self.portfolio
         )
 
+        # Pre-compute first-trading-day rows so strategies that need to know
+        # total investment horizon (e.g. lump-sum auto mode) can use it.
+        self._first_days = self.get_first_trading_days()
+
+        # If strategy supports it, inform it about total periods
+        if hasattr(self.strategy, "total_periods"):
+            self.strategy.total_periods = len(self._first_days)
+
         self.report = []
 
     # ======================================================
@@ -98,7 +106,7 @@ class Backtester:
 
     def run(self):
 
-        for row in self.get_first_trading_days():
+        for row in self._first_days:
 
             result = self.strategy.execute(row)
 
