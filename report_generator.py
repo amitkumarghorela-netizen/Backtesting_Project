@@ -124,38 +124,37 @@ def format_summary(file_path):
 
     # ======================================
 
-    # Currency Columns
+    # Currency Columns (by header name, position-independant)
+    # Summary columns: Ticker, Strategy, Total Investment, Total Units,
+    # Average Buy Price, Current Price, Portfolio Value, Profit, XIRR
+    currency_headers = {
+        "Total Investment",
+        "Average Buy Price",
+        "Current Price",
+        "Portfolio Value",
+        "Profit",
+    }
 
-    currency_columns = [
+    percentage_headers = {"XIRR"}
 
-        "B",
+    # Map header -> column letter
+    header_map = {}
+    for cell in ws[1]:
+        header_map[cell.value] = cell.column_letter
 
-        "D",
-
-        "E"
-
-    ]
-
-    for col in currency_columns:
-
+    for header in currency_headers:
+        col_letter = header_map.get(header)
+        if not col_letter:
+            continue
         for row in range(2, ws.max_row + 1):
+            ws[f"{col_letter}{row}"].number_format = '₹#,##0.00'
 
-            ws[f"{col}{row}"].number_format = '₹#,##0'
-
-    # ======================================
-
-    # Percentage Columns
-
-    percentage_columns = [
-
-        "F"
-
-    ]
-
-    for col in percentage_columns:
-
+    for header in percentage_headers:
+        col_letter = header_map.get(header)
+        if not col_letter:
+            continue
         for row in range(2, ws.max_row + 1):
-
-            ws[f"{col}{row}"].number_format = '0.00%'
+            # XIRR is already stored as percent (e.g. 32.62 meaning 32.62%)
+            ws[f"{col_letter}{row}"].number_format = '0.00"%"'
 
     wb.save(file_path)
